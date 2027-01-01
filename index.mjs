@@ -37,12 +37,16 @@ const UA =
 const CHECKIN_BUDGET_MS = 20000
 
 function cookieOf(auth) {
-  const c = auth?.access ?? auth?.cookie ?? ""
-  return typeof c === "string" ? c.trim() : ""
+  const direct = auth?.access ?? auth?.cookie ?? ""
+  if (typeof direct === "string" && direct.trim()) return direct.trim()
+  // 粘贴 Cookie 的登录方式存在 api 的 key 里（一段含 = 的 Cookie 头）
+  if (auth?.type === "api" && typeof auth.key === "string" && auth.key.includes("=")) return auth.key.trim()
+  return ""
 }
 
 function apiKeyOf(auth) {
-  if (auth?.type === "api" && typeof auth.key === "string" && auth.key.trim()) return auth.key.trim()
+  // key 里带 = 视为粘贴的 Cookie 头，不是 API Key
+  if (auth?.type === "api" && typeof auth.key === "string" && auth.key.trim() && !auth.key.includes("=")) return auth.key.trim()
   return ""
 }
 
@@ -232,8 +236,8 @@ export default async function CreativeFactoryPlugin({ directory } = {}) {
         },
         {
           type: "api",
-          label: "个人 API Key（仅积分余额，签到需网页登录）",
-          placeholder: "账号页创建的个人 key",
+          label: "粘贴 Cookie（可自动签到）或个人 API Key（仅积分余额）",
+          placeholder: "creative.oneclickamd.ai=... 粘贴 Cookie 头；或粘个人 API Key",
         },
       ],
 
