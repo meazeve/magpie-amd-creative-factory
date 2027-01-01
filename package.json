@@ -1,6 +1,6 @@
 {
   "name": "magpie-amd-creative-factory",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "AMD Creative Factory (creative.oneclickamd.ai) provider for magpie: browser sign-in, daily auto check-in (+20 credits) and credit balance card",
   "type": "module",
   "main": "./index.mjs",

@@ -69,3 +69,9 @@ node --test
 ## 许可
 
 MIT
+
+## 安全说明
+
+- 登录窗口是真实的 Chrome/Edge，密码输入发生在浏览器 UI 里，插件碰不到键盘输入；Cookie 只通过调试管道（fd 3/4）读取，且只取目标站点的条目。管道没有网络监听（0.2.0 起移除端口兜底模式），其它进程无法接入。
+- Cookie 明文存于 `~/.config/magpie/plugin-auth.json`（Windows：`%APPDATA%\magpie\plugin-auth.json`），受 Windows 用户级 ACL 保护，与 `.npmrc` 里的 npm token 同一保护级别。
+- 会话 Cookie 等同完整账号权限（站点不提供受限 token）。想作废已存 Cookie：到网站上「退出所有会话」，服务器端失效比删本地文件彻底。请勿把 `plugin-auth.json` 内容或复制的 Cookie 头发给任何人（包括 AI 助手）。
