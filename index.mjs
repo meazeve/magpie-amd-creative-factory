@@ -18,19 +18,12 @@
 
 import path from "node:path"
 import os from "node:os"
-import { browserSignIn } from "./lib/browser.mjs"
-import { pickRealProfile, readSiteCookies } from "./lib/realprofile.mjs"
 
 const PROVIDER = "amd-creative-factory"
 const NAME = "AMD Creative Factory"
 // 测试时可用环境变量指向本地假站点；正常使用不设它。
 const BASE = (process.env.MAGPIE_CREATIVE_BASE || "https://creative.oneclickamd.ai").replace(/\/+$/, "")
 
-// 登录窗口等待时长：默认 5 分钟，可用 MAGPIE_CREATIVE_LOGIN_TIMEOUT_MS 调大（单位毫秒）
-function loginTimeoutMs() {
-  const raw = Number(process.env.MAGPIE_CREATIVE_LOGIN_TIMEOUT_MS)
-  return Number.isFinite(raw) && raw > 0 ? raw : 300000
-}
 const API = `${BASE}/v1`
 const LOGIN_URL = `${BASE}/api/oauth/login`
 const UA =
@@ -174,7 +167,6 @@ function defaultConfigDir() {
 /** 插件入口。magpie 会把 config/auth 钩子挂到这个 provider 上。 */
 export default async function CreativeFactoryPlugin({ directory } = {}) {
   const configDir = directory || defaultConfigDir()
-  const profileDir = path.join(configDir, "creative-factory-browser")
   let cachedUser = ""
 
   return {
@@ -192,100 +184,6 @@ export default async function CreativeFactoryPlugin({ directory } = {}) {
       provider: PROVIDER,
 
       methods: [
-        {
-          type: "oauth",
-          label: "日常浏览器登录（推荐：滑块在你真实环境里能过）",
-          authorize() {
-            return {
-              url: "",
-              opened: true,
-              instructions:
-                "先完全退出 Chrome/Edge（右下角托盘里的后台图标也要退出），再点确认。插件会用你平时的浏览器配置打开 Creative Factory：平时登录过的话会直接读取登录态，无需再登录；没登录过就在窗口里正常登录（滑块验证在你真实环境里通常能通过）。只读取 creative.oneclickamd.ai 这一个站的 Cookie，读完后浏览器保持打开。",
-              method: "auto",
-              async callback(_code, { signal } = {}) {
-                try {
-                  const cand = pickRealProfile()
-                  if (!cand) {
-                    return {
-                      type: "failed",
-                      error: "没有找到带日常使用记录的 Chrome/Edge（改用「浏览器登录」或「粘贴 Cookie」方式）",
-                    }
-                  }
-                  const { cookieHeader, verified } = await readSiteCookies({
-                    ...cand,
-                    startUrl: LOGIN_URL,
-                    cookieHost: "creative.oneclickamd.ai",
-                    timeoutMs: loginTimeoutMs(),
-                    signal,
-                    verify: async (cookie) => {
-                      const me = await webMe(cookie)
-                      return me.ok ? me.user : null
-                    },
-                  })
-                  const user = verified || {}
-                  cachedUser = String(user.display_name || "")
-                  return {
-                    type: "success",
-                    access: cookieHeader, // 网页会话 Cookie，签到与余额都用它
-                    refresh: "",
-                    expires: 0,
-                    accountId: `creative-${user.user_id ?? "account"}`,
-                    uid: user.user_id,
-                    username: user.display_name || undefined,
-                    source: "browser-profile",
-                  }
-                } catch (e) {
-                  if (e?.cancelled) return { type: "failed", error: "登录已取消" }
-                  if (e?.browserBusy) return { type: "failed", error: String(e?.message ?? e) }
-                  return { type: "failed", error: `Creative Factory 登录失败：${String(e?.message ?? e)}` }
-                }
-              },
-            }
-          },
-        },
-        {
-          type: "oauth",
-          label: "浏览器登录（自动签到 + 积分余额）",
-          authorize() {
-            return {
-              url: "",
-              opened: true,
-              instructions:
-                "会打开一个专用于 Creative Factory 的浏览器窗口。请在窗口里用 AMD AI 开发者账号登录并同意授权；登录完成后窗口会自动关闭，无需手动操作。若窗口里已经登录过，会自动完成。",
-              method: "auto",
-              async callback(_code, { signal } = {}) {
-                try {
-                  const { cookieHeader, verified } = await browserSignIn({
-                    profileDir,
-                    startUrl: LOGIN_URL,
-                    cookieHost: "creative.oneclickamd.ai",
-                    timeoutMs: loginTimeoutMs(),
-                    signal,
-                    verify: async (cookie) => {
-                      const me = await webMe(cookie)
-                      return me.ok ? me.user : null
-                    },
-                  })
-                  const user = verified || {}
-                  cachedUser = String(user.display_name || "")
-                  return {
-                    type: "success",
-                    access: cookieHeader, // 网页会话 Cookie，签到与余额都用它
-                    refresh: "",
-                    expires: 0,
-                    accountId: `creative-${user.user_id ?? "account"}`,
-                    uid: user.user_id,
-                    username: user.display_name || undefined,
-                    source: "browser",
-                  }
-                } catch (e) {
-                  if (e?.cancelled) return { type: "failed", error: "登录已取消" }
-                  return { type: "failed", error: `Creative Factory 登录失败：${String(e?.message ?? e)}` }
-                }
-              },
-            }
-          },
-        },
         {
           type: "api",
           label: "粘贴 Cookie（可自动签到）或个人 API Key（仅积分余额）",
@@ -305,7 +203,7 @@ export default async function CreativeFactoryPlugin({ directory } = {}) {
         const cookie = cookieOf(auth)
         if (!cookie) {
           if (apiKeyOf(auth)) {
-            return { outcome: "action_required", message: "签到需要网页登录：请改用「浏览器登录」方式登录 Creative Factory" }
+            return { outcome: "action_required", message: "签到需要网页会话 Cookie：请从已登录的 Creative Factory 页面复制 Cookie 头粘贴" }
           }
           return { outcome: "failed", message: "尚未登录 Creative Factory", signIn: "expired" }
         }

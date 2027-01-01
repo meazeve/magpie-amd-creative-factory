@@ -1,7 +1,7 @@
 {
   "name": "magpie-amd-creative-factory",
-  "version": "0.2.0",
-  "description": "AMD Creative Factory (creative.oneclickamd.ai) provider for magpie: browser sign-in, daily auto check-in (+20 credits) and credit balance card",
+  "version": "0.3.0",
+  "description": "AMD Creative Factory (creative.oneclickamd.ai) provider for magpie: paste session cookie, daily auto check-in (+20 credits) and credit balance card",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -9,7 +9,6 @@
   },
   "files": [
     "index.mjs",
-    "lib/",
     "README.md",
     "LICENSE"
   ],
@@ -36,8 +35,8 @@
   "magpie": {
     "name": "AMD Creative Factory",
     "summary": {
-      "en": "Sign in to AMD Creative Factory with a browser, check in daily for credits, and see the credit balance in magpie.",
-      "zh": "用浏览器登录 AMD Creative Factory，每日自动签到领积分，并在 magpie 里查看积分余额。"
+      "en": "Paste your AMD Creative Factory session cookie, check in daily for credits, and see the credit balance in magpie.",
+      "zh": "粘贴 AMD Creative Factory 网页会话 Cookie，每日自动签到领积分，并在 magpie 里查看积分余额。"
     },
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxNjE4MWQiLz48cGF0aCBkPSJNMjQgOWwzLjIgMTEuOEwzOSAyNGwtMTEuOCAzLjJMMjQgMzlsLTMuMi0xMS44TDkgMjRsMTEuOC0zLjJ6IiBmaWxsPSIjRUQxQzI0Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMy40IiBmaWxsPSIjZmZmIi8+PC9zdmc+"
   }
