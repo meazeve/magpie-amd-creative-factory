@@ -24,6 +24,12 @@ const PROVIDER = "amd-creative-factory"
 const NAME = "AMD Creative Factory"
 // 测试时可用环境变量指向本地假站点；正常使用不设它。
 const BASE = (process.env.MAGPIE_CREATIVE_BASE || "https://creative.oneclickamd.ai").replace(/\/+$/, "")
+
+// 登录窗口等待时长：默认 5 分钟，可用 MAGPIE_CREATIVE_LOGIN_TIMEOUT_MS 调大（单位毫秒）
+function loginTimeoutMs() {
+  const raw = Number(process.env.MAGPIE_CREATIVE_LOGIN_TIMEOUT_MS)
+  return Number.isFinite(raw) && raw > 0 ? raw : 300000
+}
 const API = `${BASE}/v1`
 const LOGIN_URL = `${BASE}/api/oauth/login`
 const UA =
@@ -197,7 +203,7 @@ export default async function CreativeFactoryPlugin({ directory } = {}) {
                     profileDir,
                     startUrl: LOGIN_URL,
                     cookieHost: "creative.oneclickamd.ai",
-                    timeoutMs: 300000,
+                    timeoutMs: loginTimeoutMs(),
                     signal,
                     verify: async (cookie) => {
                       const me = await webMe(cookie)
