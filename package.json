@@ -1,0 +1,43 @@
+{
+  "name": "magpie-amd-creative-factory",
+  "version": "0.1.0",
+  "description": "AMD Creative Factory (creative.oneclickamd.ai) provider for magpie: browser sign-in, daily auto check-in (+20 credits) and credit balance card",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "amd",
+    "creative-factory",
+    "checkin",
+    "credits"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meazeve/magpie-amd-creative-factory.git"
+  },
+  "homepage": "https://github.com/meazeve/magpie-amd-creative-factory#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "magpie": {
+    "name": "AMD Creative Factory",
+    "summary": {
+      "en": "Sign in to AMD Creative Factory with a browser, check in daily for credits, and see the credit balance in magpie.",
+      "zh": "用浏览器登录 AMD Creative Factory，每日自动签到领积分，并在 magpie 里查看积分余额。"
+    }
+  }
+}
